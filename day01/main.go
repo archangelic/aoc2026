@@ -3,6 +3,7 @@ package main
 import (
 	"cmp"
 	"fmt"
+	"log"
 	"maps"
 	"os"
 	"slices"
@@ -12,40 +13,42 @@ import (
 
 func main() {
 	b, _ := os.ReadFile("input.txt")
-	lines := strings.Split(strings.TrimSpace(string(b)), "\n")
+	invCodes, err := convLines(string(b))
+	if err != nil {
+		log.Fatal(err)
+	}
+	r := ranked(invCodes)
+	fmt.Println("Part 1: ", multiply(r[:min(3, len(r))]))
+	fmt.Println("Part 2: ", multiply(r[max(0, len(r)-3):]))
 
-	fmt.Println(len(lines))
+}
 
-	invCodes := make(map[string]int)
-	solution := 1
-	partTwo := 1
-
-	for _, line := range lines {
-		if _, ok := invCodes[line]; ok {
-			invCodes[line] = invCodes[line] + 1
-		} else {
-			invCodes[line] = 1
+func convLines(s string) ([]int, error) {
+	var invCodes []int
+	for _, f := range strings.Fields(s) {
+		n, err := strconv.Atoi(f)
+		if err != nil {
+			return nil, err
 		}
+		invCodes = append(invCodes, n)
 	}
+	return invCodes, nil
+}
 
-	mostCodes := slices.SortedFunc(maps.Keys(invCodes), func(a, b string) int {
-		return cmp.Compare(invCodes[b], invCodes[a]) // Swap a and b for descending
+func ranked(invCodes []int) []int {
+	counts := make(map[int]int)
+	for _, invCode := range invCodes {
+		counts[invCode]++
+	}
+	return slices.SortedFunc(maps.Keys(counts), func(a, b int) int {
+		return cmp.Compare(counts[b], counts[a])
 	})
+}
 
-	leastCodes := slices.SortedFunc(maps.Keys(invCodes), func(a, b string) int {
-		return cmp.Compare(invCodes[a], invCodes[b])
-	})
-
-	for _, k := range mostCodes[:min(3, len(mostCodes))] {
-		code, _ := strconv.Atoi(k)
-		solution = solution * code
+func multiply(invCodes []int) int {
+	result := 1
+	for _, invCode := range invCodes {
+		result *= invCode
 	}
-
-	for _, k := range leastCodes[:min(3, len(leastCodes))] {
-		code, _ := strconv.Atoi(k)
-		partTwo = partTwo * code
-	}
-
-	fmt.Println(solution)
-	fmt.Println(partTwo)
+	return result
 }
