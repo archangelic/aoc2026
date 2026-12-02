@@ -11,8 +11,8 @@ import (
 func main() {
 	b, _ := os.ReadFile("input.txt")
 	instructions := strings.Split(strings.Trim(string(b), "\n"), "")
-	fmt.Println("Total Distance: ", totaldistance(instructions))
-	fmt.Println("Max Distance: ", totaldistance(sortInstructions(instructions)))
+	fmt.Println("Total Distance: ", totalDistance(instructions))
+	fmt.Println("Max Distance: ", totalDistance(sortInstructions(instructions)))
 }
 
 func sortInstructions(instructions []string) []string {
@@ -22,7 +22,7 @@ func sortInstructions(instructions []string) []string {
 	return sortedInstructions
 }
 
-func totaldistance(instructions []string) int {
+func totalDistance(instructions []string) int {
 	currentPos := "r"
 	totalDistance := 0
 	for _, nextPos := range instructions {
@@ -33,11 +33,7 @@ func totaldistance(instructions []string) int {
 }
 
 func getDistance(currentPos string, nextPos string) int {
-	d := waypoint(currentPos) - waypoint(nextPos)
-	if d <= 0 {
-		d += 6
-	}
-	return d
+	return (waypoint(nextPos)-waypoint(currentPos)+5)%6 + 1
 }
 
 func waypoint(nextPos string) int {
